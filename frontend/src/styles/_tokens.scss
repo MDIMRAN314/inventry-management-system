@@ -1,0 +1,77 @@
+:root {
+  --color-page: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f4f1;
+  --color-control: #fbfbfa;
+  --color-auth-visual: #eef4fb;
+  --color-sidebar: #eeeeeb;
+  --color-sidebar-active: #ffffff;
+  --color-border: #e5e2dc;
+  --color-text: #373a3f;
+  --color-text-strong: #17191d;
+  --color-text-muted: #73777f;
+  --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
+  --color-accent-soft: #f0e8ff;
+  --color-success: #16a064;
+  --color-success-surface: #dcfce7;
+  --color-success-border: #bbf7d0;
+  --color-warning: #d97706;
+  --color-warning-surface: #fffbeb;
+  --color-warning-border: #f59e0b;
+  --color-danger: #e03a59;
+  --color-danger-soft: #fee2e2;
+  --color-danger-soft-hover: #fecaca;
+  --color-danger-strong: #991b1b;
+  --color-tooltip-bg: #17191d;
+  --color-tooltip-text: #ffffff;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-sm: 0 2px 10px rgb(23 25 29 / 5%);
+  --shadow-md: 0 16px 38px rgb(23 25 29 / 12%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-page: #121417;
+  --color-surface: #191c20;
+  --color-surface-muted: #22262b;
+  --color-control: #20242a;
+  --color-auth-visual: #1c2630;
+  --color-sidebar: #171a1e;
+  --color-sidebar-active: #22262b;
+  --color-border: #30343b;
+  --color-text: #d7dae0;
+  --color-text-strong: #f4f6f8;
+  --color-text-muted: #9aa1ad;
+  --color-accent: #8b5cf6;
+  --color-accent-hover: #7c3aed;
+  --color-accent-soft: #2d2149;
+  --color-success: #34d399;
+  --color-success-surface: #102d20;
+  --color-success-border: #166534;
+  --color-warning: #fbbf24;
+  --color-warning-surface: #2b2110;
+  --color-warning-border: #a16207;
+  --color-danger: #fb7185;
+  --color-danger-soft: #3a1d25;
+  --color-danger-soft-hover: #4a2530;
+  --color-danger-strong: #be123c;
+  --color-tooltip-bg: #f4f6f8;
+  --color-tooltip-text: #121417;
+
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 20%);
+  --shadow-md: 0 16px 38px rgb(0 0 0 / 36%);
+}
