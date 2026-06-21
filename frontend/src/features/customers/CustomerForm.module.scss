@@ -1,0 +1,122 @@
+.root {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.body {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+
+.fieldQuarter,
+.phoneField {
+  grid-column: span 3;
+  min-width: 0;
+}
+
+.phoneField {
+  display: grid;
+  grid-template-rows: auto 32px minmax(16px, auto);
+  row-gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.phoneInput {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.phoneInput :global(.PhoneInputCountry) {
+  flex: 0 0 64px;
+  min-width: 0;
+  min-height: 32px;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-control);
+  padding: 0 var(--space-2);
+}
+
+.phoneInput :global(.PhoneInputInput) {
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-control);
+  color: var(--color-text);
+  padding: 0 var(--space-2);
+  font-size: 0.86rem;
+}
+
+.phoneInput :global(.PhoneInputInput:focus) {
+  border-color: var(--color-accent);
+  outline: 2px solid rgb(124 58 237 / 18%);
+}
+
+.error {
+  min-height: 16px;
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.errorEmpty {
+  visibility: hidden;
+}
+
+.addressField {
+  grid-column: span 6;
+}
+
+.footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-5);
+}
+
+@media (max-width: 1180px) {
+  .fieldQuarter,
+  .phoneField {
+    grid-column: span 6;
+  }
+
+  .addressField {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 560px) {
+  .fieldQuarter,
+  .phoneField,
+  .addressField {
+    grid-column: 1 / -1;
+  }
+
+  .body,
+  .footer {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+}

@@ -1,0 +1,250 @@
+.root {
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-page);
+  padding: 0;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.75fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  border: 0;
+  background: var(--color-surface);
+  padding: clamp(1rem, 2vw, 1.75rem);
+  box-shadow: none;
+}
+
+.visualPanel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(135deg, rgb(124 58 237 / 10%), transparent 48%),
+    var(--color-auth-visual);
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  overflow: hidden;
+}
+
+.visualHeader,
+.boardHeader,
+.themeButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.visualHeader {
+  color: var(--color-text-strong);
+  font-weight: 800;
+}
+
+.logoMark {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgb(124 58 237 / 20%);
+}
+
+.visualBoard {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid rgb(124 58 237 / 14%);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  box-shadow: var(--shadow-sm);
+}
+
+.boardHeader {
+  justify-content: space-between;
+  color: var(--color-text-strong);
+  font-weight: 800;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.metricCard {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  padding: var(--space-2);
+}
+
+.metricCard span {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.metricCard strong {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+}
+
+.chart {
+  min-height: clamp(120px, 25vh, 220px);
+  display: grid;
+  grid-template-columns: auto repeat(3, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  color: var(--color-accent);
+  padding: var(--space-4);
+}
+
+.chart div {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-accent-soft));
+}
+
+.chart div:nth-of-type(1) {
+  height: 45%;
+}
+
+.chart div:nth-of-type(2) {
+  height: 72%;
+}
+
+.chart div:nth-of-type(3) {
+  height: 56%;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(124 58 237 / 24%);
+}
+
+.activeDot {
+  width: 22px !important;
+  background: var(--color-accent) !important;
+}
+
+.formPanel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.themeButton {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  min-height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0 var(--space-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .root {
+    align-items: start;
+    overflow-y: auto;
+  }
+
+  .card {
+    height: auto;
+    min-height: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    padding: var(--space-3);
+  }
+
+  .visualPanel {
+    min-height: clamp(220px, 40vh, 340px);
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .formPanel {
+    align-content: start;
+    justify-items: center;
+    padding: var(--space-6) var(--space-3) var(--space-3);
+  }
+
+  .chart {
+    min-height: clamp(96px, 18vh, 150px);
+    padding: var(--space-3);
+  }
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: var(--space-3);
+  }
+
+  .themeButton {
+    right: var(--space-2);
+  }
+
+  .visualPanel {
+    min-height: 260px;
+  }
+
+  .visualBoard {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .metrics {
+    gap: var(--space-2);
+  }
+
+  .metricCard strong {
+    font-size: 1rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .card {
+    padding: var(--space-2);
+  }
+
+  .chart {
+    min-height: 96px;
+  }
+
+  .formPanel {
+    padding: var(--space-6) var(--space-3) var(--space-3);
+  }
+}
