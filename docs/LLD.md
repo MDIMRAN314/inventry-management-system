@@ -1939,28 +1939,40 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+ENV APP_ENV=production
 
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip \
+    && pip install -r requirements.txt
 
-COPY . .
+COPY alembic.ini .
+COPY alembic ./alembic
+COPY app ./app
+
+RUN python -m compileall -q app alembic \
+    && groupadd --system inventory \
+    && useradd --system --gid inventory --home /app inventory \
+    && chown -R inventory:inventory /app
+
+USER inventory
 
 EXPOSE 8000
 
-CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-b", "0.0.0.0:8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60 --access-logfile - --error-logfile -"]
 ```
 
 Migration startup:
 
-- For Docker Compose, backend command can run:
+- The backend image runs migrations before Gunicorn startup:
 
 ```txt
-alembic upgrade head && gunicorn ...
+alembic upgrade head && exec gunicorn ...
 ```
 
-- For production, Render/Railway can run migration as a deploy/start command.
+- Render should use the image default command. Do not override the command unless also preserving the migration step.
 
 ### 6.3 Frontend Dockerfile
 
@@ -1974,10 +1986,10 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
 ```
 
@@ -1997,8 +2009,9 @@ Core config:
 
 ```nginx
 server {
-    listen 80;
+    listen 8080;
     server_name _;
+    server_tokens off;
 
     root /usr/share/nginx/html;
     index index.html;
@@ -2042,7 +2055,10 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS}
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS}
       LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY}
     depends_on:
       postgres:
         condition: service_healthy
@@ -2057,7 +2073,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "3000:80"
+      - "3000:8080"
 
 volumes:
   postgres_data:
@@ -2068,28 +2084,48 @@ volumes:
 ### 7.1 Root `.env.example`
 
 ```txt
+# Local Docker Compose configuration.
+# Production Render uses DATABASE_URL directly and does not need POSTGRES_*.
 POSTGRES_DB=<set-postgres-db>
 POSTGRES_USER=<set-postgres-user>
 POSTGRES_PASSWORD=<set-strong-postgres-password>
 DATABASE_URL=postgresql+psycopg://<set-postgres-user>:<set-strong-postgres-password>@postgres:5432/<set-postgres-db>
 BACKEND_CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+TRUSTED_HOSTS=localhost,127.0.0.1
+ENABLE_API_DOCS=false
 LOW_STOCK_THRESHOLD=5
-VITE_API_BASE_URL=http://localhost:8000/api/v1
+AUTH_SECRET_KEY=<set-long-random-secret>
+ACCESS_TOKEN_EXPIRE_MINUTES=120
+PASSWORD_RESET_OTP_EXPIRE_MINUTES=10
+PASSWORD_RESET_OTP_ATTEMPT_LIMIT=5
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+PGADMIN_DEFAULT_EMAIL=<set-pgadmin-email>
+PGADMIN_DEFAULT_PASSWORD=<set-strong-pgadmin-password>
 ```
 
 ### 7.2 Backend `.env.example`
 
 ```txt
+# Local backend development configuration.
+# Production uses Render environment variables and a Supabase PostgreSQL URL.
 APP_ENV=local
 DATABASE_URL=postgresql+psycopg://<set-postgres-user>:<set-strong-postgres-password>@localhost:5432/<set-postgres-db>
 BACKEND_CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+TRUSTED_HOSTS=localhost,127.0.0.1
+ENABLE_API_DOCS=false
 LOW_STOCK_THRESHOLD=5
+AUTH_SECRET_KEY=<set-long-random-secret>
+ACCESS_TOKEN_EXPIRE_MINUTES=120
+PASSWORD_RESET_OTP_EXPIRE_MINUTES=10
+PASSWORD_RESET_OTP_ATTEMPT_LIMIT=5
 ```
 
 ### 7.3 Frontend `.env.example`
 
 ```txt
-VITE_API_BASE_URL=http://localhost:8000/api/v1
+# Local Vite frontend configuration.
+# Production Vercel value must be the deployed backend URL plus /api/v1.
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
 ## 8. Deployment Low-Level Design
@@ -2106,15 +2142,21 @@ Required environment variables:
 
 ```txt
 APP_ENV=production
-DATABASE_URL=<production-postgres-url>
+DATABASE_URL=postgresql+psycopg://<supabase-user>:<encoded-password>@<supabase-host>:5432/postgres?sslmode=require
 BACKEND_CORS_ORIGINS=<frontend-live-url>
+TRUSTED_HOSTS=*.onrender.com
+ENABLE_API_DOCS=true
 LOW_STOCK_THRESHOLD=5
+AUTH_SECRET_KEY=<strong-random-secret>
+ACCESS_TOKEN_EXPIRE_MINUTES=120
+PASSWORD_RESET_OTP_EXPIRE_MINUTES=10
+PASSWORD_RESET_OTP_ATTEMPT_LIMIT=5
 ```
 
 Start command:
 
 ```txt
-alembic upgrade head && gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:$PORT
+Use the Docker image default command. It runs Alembic migrations and then starts Gunicorn.
 ```
 
 Health check:

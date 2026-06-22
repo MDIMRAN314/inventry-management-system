@@ -19,6 +19,12 @@ Copy-Item .env.example .env
 
 Never commit `.env`. It is ignored by Git and Docker build contexts.
 
+The root `.env.example` is primarily for local Docker Compose. Production services use platform environment variables:
+
+- Render backend uses `DATABASE_URL`, auth/CORS/trusted-host settings, and business config.
+- Vercel frontend uses only `VITE_API_BASE_URL`.
+- Supabase database credentials must never be exposed to the frontend.
+
 Start the full stack:
 
 ```powershell
@@ -52,6 +58,48 @@ For backend local development and tests, install development dependencies:
 - Backend production mode rejects placeholder database URLs, wildcard CORS origins, wildcard trusted hosts, and weak/default auth secrets.
 - `.env`, local caches, tests, `node_modules`, and build outputs are excluded from Docker build contexts.
 
-## Project Status
+## Deployment
 
-The repository currently contains the architecture documents and initialized project scaffold. Feature implementation will follow the approved LLD.
+Production deployment uses:
+
+- Backend: Render web service from Docker Hub image.
+- Database: Supabase PostgreSQL.
+- Frontend: Vercel.
+
+Backend Render environment variables:
+
+```env
+APP_ENV=production
+DATABASE_URL=postgresql+psycopg://<supabase-user>:<encoded-password>@<supabase-host>:5432/postgres?sslmode=require
+BACKEND_CORS_ORIGINS=https://<vercel-app>.vercel.app
+TRUSTED_HOSTS=*.onrender.com
+ENABLE_API_DOCS=true
+LOW_STOCK_THRESHOLD=5
+AUTH_SECRET_KEY=<strong-random-secret>
+ACCESS_TOKEN_EXPIRE_MINUTES=120
+PASSWORD_RESET_OTP_EXPIRE_MINUTES=10
+PASSWORD_RESET_OTP_ATTEMPT_LIMIT=5
+```
+
+The backend Docker image runs Alembic migrations before starting Gunicorn, so Render should use the image default command.
+
+Frontend Vercel environment variable:
+
+```env
+VITE_API_BASE_URL=https://<render-backend>.onrender.com/api/v1
+```
+
+Health check path:
+
+```txt
+/health
+```
+
+Submission links:
+
+```txt
+GitHub repository: https://github.com/MDIMRAN314/inventry-management-system
+Backend API: https://inventory-backend-latest-hums.onrender.com
+Frontend: https://inventry-management-system-two.vercel.app
+Docker Hub backend image: https://hub.docker.com/r/<dockerhub-username>/inventory-backend
+```

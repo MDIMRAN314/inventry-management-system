@@ -79,7 +79,7 @@ Production deployment is split by platform:
 
 - Frontend: Vercel or Netlify
 - Backend: Render, Railway, or Fly.io
-- Database: Render PostgreSQL, Railway PostgreSQL, or Neon
+- Database: Supabase PostgreSQL
 - Backend image: Docker Hub
 
 ## 5. Technology Decisions
@@ -757,16 +757,16 @@ Recommended deployment:
 ```txt
 Frontend: Vercel
 Backend: Render
-Database: Render PostgreSQL or Neon
+Database: Supabase PostgreSQL
 Backend image: Docker Hub
 ```
 
 Deployment configuration:
 
-- Backend `DATABASE_URL` points to production PostgreSQL.
+- Backend `DATABASE_URL` points to Supabase PostgreSQL.
 - Backend CORS allows the deployed frontend URL.
 - Frontend `VITE_API_BASE_URL` points to deployed backend URL.
-- Migrations are run before production backend startup or as a deploy step.
+- The backend Docker image runs Alembic migrations before production startup.
 
 Submission deliverables:
 
