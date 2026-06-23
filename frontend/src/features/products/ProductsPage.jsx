@@ -95,14 +95,30 @@ export function ProductsPage() {
       .reduce((total, order) => total + Number(order.total_amount), 0);
 
     return [
-      { label: "Total products", value: products.length, icon: Boxes },
+      {
+        label: "Total products",
+        value: products.length,
+        icon: Boxes,
+        tone: "metricProducts",
+      },
       {
         label: "Total revenue",
         value: formatCurrency(totalRevenue),
         icon: WalletCards,
+        tone: "metricRevenue",
       },
-      { label: "Total orders", value: orders.length, icon: ReceiptText },
-      { label: "Customers", value: customers.length, icon: Users },
+      {
+        label: "Total orders",
+        value: orders.length,
+        icon: ReceiptText,
+        tone: "metricOrders",
+      },
+      {
+        label: "Customers",
+        value: customers.length,
+        icon: Users,
+        tone: "metricCustomers",
+      },
     ];
   }, [customers.length, orders, products.length]);
 
@@ -252,7 +268,10 @@ export function ProductsPage() {
             const Icon = metric.icon;
 
             return (
-              <article key={metric.label} className={styles.metric}>
+              <article
+                key={metric.label}
+                className={`${styles.metric} ${styles[metric.tone]}`}
+              >
                 <div>
                   <span>{metric.label}</span>
                   <strong>{metric.value}</strong>

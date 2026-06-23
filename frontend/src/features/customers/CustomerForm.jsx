@@ -71,7 +71,7 @@ export function CustomerForm({
           <TextField
             className={styles.fieldQuarter}
             label="Full name"
-            placeholder="Ayesha Khan"
+            placeholder="Nina Patel"
             registration={register("full_name")}
             error={errors.full_name}
           />
@@ -79,7 +79,7 @@ export function CustomerForm({
             className={styles.fieldQuarter}
             label="Email"
             type="email"
-            placeholder="ayesha@example.com"
+            placeholder="nina@example.com"
             registration={register("email")}
             error={errors.email}
           />

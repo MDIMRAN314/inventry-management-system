@@ -7,15 +7,64 @@
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .metric {
+  --metric-accent: var(--color-accent);
+  --metric-soft: var(--color-accent-soft);
+
+  position: relative;
+  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
   box-shadow: var(--shadow-sm);
+}
+
+.metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--metric-accent);
+}
+
+.metricProducts {
+  --metric-accent: #2f6fed;
+  --metric-soft: #eaf1ff;
+}
+
+.metricCustomers {
+  --metric-accent: #0f8f78;
+  --metric-soft: #e2f7f1;
+}
+
+.metricOrders {
+  --metric-accent: #8f5a00;
+  --metric-soft: #fff3d6;
+}
+
+.metricLowStock {
+  --metric-accent: #c2410c;
+  --metric-soft: #ffeadf;
+}
+
+:global([data-theme="dark"]) .metricProducts {
+  --metric-soft: #142b55;
+}
+
+:global([data-theme="dark"]) .metricCustomers {
+  --metric-soft: #12352f;
+}
+
+:global([data-theme="dark"]) .metricOrders {
+  --metric-soft: #352910;
+}
+
+:global([data-theme="dark"]) .metricLowStock {
+  --metric-soft: #3f2419;
 }
 
 .metricHeader {
@@ -26,12 +75,13 @@
 }
 
 .metricHeader svg {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--metric-accent) 34%, transparent);
   border-radius: 10px;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  padding: 8px;
+  color: var(--metric-accent);
+  background: var(--metric-soft);
+  padding: 9px;
 }
 
 .metric span {
@@ -41,9 +91,9 @@
 
 .metric strong {
   display: block;
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   color: var(--color-text-strong);
-  font-size: 1.75rem;
+  font-size: 1.9rem;
   line-height: 1;
 }
 
@@ -53,8 +103,8 @@
   gap: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
 
@@ -77,20 +127,35 @@
 }
 
 .lowStockItem {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface-muted);
   color: inherit;
   text-decoration: none;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.lowStockItem::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-3) auto var(--space-3) 0;
+  width: 4px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-warning);
 }
 
 .lowStockItem:hover,
 .lowStockItem:focus-visible {
   border-color: var(--color-warning-border);
   background: var(--color-warning-surface);
+  transform: translateY(-1px);
   outline: none;
 }
 

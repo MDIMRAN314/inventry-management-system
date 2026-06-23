@@ -4,7 +4,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .items {
@@ -38,7 +38,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-2);
-  padding-right: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
 }
 
 .itemRow {
@@ -81,14 +81,14 @@
 
 .footer {
   flex: 0 0 auto;
-  min-height: 72px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
 }
 
 .summary {

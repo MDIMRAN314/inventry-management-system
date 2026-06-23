@@ -41,10 +41,6 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
       PASSWORD_RESET_OTP_EXPIRE_MINUTES: ${PASSWORD_RESET_OTP_EXPIRE_MINUTES}
       PASSWORD_RESET_OTP_ATTEMPT_LIMIT: ${PASSWORD_RESET_OTP_ATTEMPT_LIMIT}
-    command: >
-      sh -c "alembic upgrade head &&
-             gunicorn app.main:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:$${PORT:-8000}
-             --workers 2 --timeout 60 --access-logfile - --error-logfile -"
     depends_on:
       postgres:
         condition: service_healthy

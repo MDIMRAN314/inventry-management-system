@@ -26,28 +26,28 @@ export function DashboardPage() {
       {data ? (
         <div className={styles.layout}>
           <section className={styles.summaryGrid}>
-            <article className={styles.metric}>
+            <article className={`${styles.metric} ${styles.metricProducts}`}>
               <div className={styles.metricHeader}>
                 <span>Total products</span>
                 <Boxes size={20} aria-hidden="true" />
               </div>
               <strong>{data.total_products}</strong>
             </article>
-            <article className={styles.metric}>
+            <article className={`${styles.metric} ${styles.metricCustomers}`}>
               <div className={styles.metricHeader}>
                 <span>Total customers</span>
                 <Users size={20} aria-hidden="true" />
               </div>
               <strong>{data.total_customers}</strong>
             </article>
-            <article className={styles.metric}>
+            <article className={`${styles.metric} ${styles.metricOrders}`}>
               <div className={styles.metricHeader}>
                 <span>Total orders</span>
                 <ReceiptText size={20} aria-hidden="true" />
               </div>
               <strong>{data.total_orders}</strong>
             </article>
-            <article className={styles.metric}>
+            <article className={`${styles.metric} ${styles.metricLowStock}`}>
               <div className={styles.metricHeader}>
                 <span>Low stock</span>
                 <AlertTriangle size={20} aria-hidden="true" />

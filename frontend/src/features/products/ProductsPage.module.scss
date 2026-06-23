@@ -10,7 +10,7 @@
   gap: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
@@ -29,6 +29,11 @@
 }
 
 .metric {
+  --metric-accent: var(--color-accent);
+  --metric-soft: var(--color-accent-soft);
+
+  position: relative;
+  overflow: hidden;
   min-height: 96px;
   display: flex;
   align-items: flex-start;
@@ -39,6 +44,50 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   padding: var(--space-4);
+}
+
+.metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--metric-accent);
+}
+
+.metricProducts {
+  --metric-accent: #2f6fed;
+  --metric-soft: #eaf1ff;
+}
+
+.metricRevenue {
+  --metric-accent: #0f8f78;
+  --metric-soft: #e2f7f1;
+}
+
+.metricOrders {
+  --metric-accent: #8f5a00;
+  --metric-soft: #fff3d6;
+}
+
+.metricCustomers {
+  --metric-accent: #7c3aed;
+  --metric-soft: #f0e8ff;
+}
+
+:global([data-theme="dark"]) .metricProducts {
+  --metric-soft: #142b55;
+}
+
+:global([data-theme="dark"]) .metricRevenue {
+  --metric-soft: #12352f;
+}
+
+:global([data-theme="dark"]) .metricOrders {
+  --metric-soft: #352910;
+}
+
+:global([data-theme="dark"]) .metricCustomers {
+  --metric-soft: #2c2147;
 }
 
 .metric span {
@@ -58,12 +107,13 @@
 }
 
 .metric svg {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  padding: 8px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--metric-accent) 34%, transparent);
+  border-radius: 10px;
+  background: var(--metric-soft);
+  color: var(--metric-accent);
+  padding: 9px;
 }
 
 .sectionHeader {

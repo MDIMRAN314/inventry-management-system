@@ -3,7 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 
-import { applyFieldError } from "@/api/apiError";
+import { applyFieldError, getApiError } from "@/api/apiError";
 import { Button } from "@/components/common/Button";
 import { IconButton } from "@/components/common/IconButton";
 import { Alert } from "@/components/feedback/Alert";
@@ -17,6 +17,11 @@ const defaultValues = {
   customer_id: "",
   items: [{ product_id: "", quantity: 1 }],
 };
+
+function isInsufficientStockError(error) {
+  const apiError = getApiError(error);
+  return apiError.message.toLowerCase().includes("insufficient stock");
+}
 
 export function OrderForm({ customers, products, isSubmitting, onSubmit }) {
   const [formError, setFormError] = useState("");
@@ -47,6 +52,10 @@ export function OrderForm({ customers, products, isSubmitting, onSubmit }) {
     const product = productsById.get(item.product_id);
     return total + toNumber(product?.price) * toNumber(item.quantity);
   }, 0);
+  const hasStockWarning = watchedItems.some((item) => {
+    const product = productsById.get(item.product_id);
+    return product && toNumber(item.quantity) > product.quantity_in_stock;
+  });
 
   async function submit(values) {
     setFormError("");
@@ -54,6 +63,10 @@ export function OrderForm({ customers, products, isSubmitting, onSubmit }) {
     try {
       await onSubmit(values);
     } catch (error) {
+      if (isInsufficientStockError(error)) {
+        return;
+      }
+
       const message = applyFieldError(error, setError);
 
       if (message) {
@@ -161,7 +174,7 @@ export function OrderForm({ customers, products, isSubmitting, onSubmit }) {
           <span>Estimated total</span>
           <strong>{formatCurrency(estimatedTotal)}</strong>
         </div>
-        <Button type="submit" isLoading={isSubmitting}>
+        <Button type="submit" isLoading={isSubmitting} disabled={hasStockWarning}>
           Create order
         </Button>
       </div>
