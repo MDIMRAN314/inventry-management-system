@@ -1,9 +1,15 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
+import { LoadingState } from "@/components/feedback/LoadingState";
+
 export function ProtectedRoute() {
-  const accessToken = useSelector((state) => state.auth.accessToken);
+  const { accessToken, isSessionChecked } = useSelector((state) => state.auth);
   const location = useLocation();
+
+  if (!isSessionChecked) {
+    return <LoadingState label="Restoring session" />;
+  }
 
   if (!accessToken) {
     return <Navigate to="/login" replace state={{ from: location }} />;
@@ -13,7 +19,11 @@ export function ProtectedRoute() {
 }
 
 export function PublicOnlyRoute() {
-  const accessToken = useSelector((state) => state.auth.accessToken);
+  const { accessToken, isSessionChecked } = useSelector((state) => state.auth);
+
+  if (!isSessionChecked) {
+    return <LoadingState label="Restoring session" />;
+  }
 
   if (accessToken) {
     return <Navigate to="/dashboard" replace />;

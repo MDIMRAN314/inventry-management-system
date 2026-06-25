@@ -1,22 +1,55 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
+import { logout, setCredentials } from "@/store/authSlice";
+
 const baseUrl =
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl,
+  credentials: "include",
+  prepareHeaders: (headers, { getState }) => {
+    const token = getState().auth?.accessToken;
+
+    if (token) {
+      headers.set("authorization", `Bearer ${token}`);
+    }
+
+    return headers;
+  },
+});
+
+async function baseQueryWithReauth(args, api, extraOptions) {
+  let result = await rawBaseQuery(args, api, extraOptions);
+  const hasAccessToken = Boolean(api.getState().auth?.accessToken);
+  const isAuthRequest =
+    typeof args === "object" &&
+    args?.url &&
+    ["/auth/login", "/auth/signup", "/auth/refresh", "/auth/logout"].includes(
+      args.url
+    );
+
+  if (result.error?.status === 401 && hasAccessToken && !isAuthRequest) {
+    const refreshResult = await rawBaseQuery(
+      { url: "/auth/refresh", method: "POST" },
+      api,
+      extraOptions
+    );
+
+    if (refreshResult.data?.access_token) {
+      api.dispatch(setCredentials(refreshResult.data));
+      result = await rawBaseQuery(args, api, extraOptions);
+    } else {
+      api.dispatch(logout());
+    }
+  }
+
+  return result;
+}
 
 export const inventoryApi = createApi({
   reducerPath: "inventoryApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl,
-    prepareHeaders: (headers, { getState }) => {
-      const token = getState().auth?.accessToken;
-
-      if (token) {
-        headers.set("authorization", `Bearer ${token}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["Products", "Customers", "Orders", "Dashboard", "AuthUser"],
   endpoints: (builder) => ({
     signup: builder.mutation({
@@ -38,6 +71,20 @@ export const inventoryApi = createApi({
     getMe: builder.query({
       query: () => "/auth/me",
       providesTags: ["AuthUser"],
+    }),
+    refreshSession: builder.mutation({
+      query: () => ({
+        url: "/auth/refresh",
+        method: "POST",
+      }),
+      invalidatesTags: ["AuthUser"],
+    }),
+    logoutSession: builder.mutation({
+      query: () => ({
+        url: "/auth/logout",
+        method: "POST",
+      }),
+      invalidatesTags: ["AuthUser"],
     }),
     requestPasswordReset: builder.mutation({
       query: (body) => ({
@@ -179,6 +226,8 @@ export const {
   useSignupMutation,
   useLoginMutation,
   useGetMeQuery,
+  useRefreshSessionMutation,
+  useLogoutSessionMutation,
   useRequestPasswordResetMutation,
   useConfirmPasswordResetMutation,
   useGetProductsQuery,

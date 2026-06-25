@@ -1,7 +1,7 @@
 import { CircleUserRound, LogOut, Moon, Sun } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { inventoryApi } from "@/api/inventoryApi";
+import { inventoryApi, useLogoutSessionMutation } from "@/api/inventoryApi";
 import { IconButton } from "@/components/common/IconButton";
 import { logout } from "@/store/authSlice";
 import { toggleTheme } from "@/store/uiSlice";
@@ -11,9 +11,15 @@ export function Topbar() {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const theme = useSelector((state) => state.ui.theme);
+  const [logoutSession] = useLogoutSessionMutation();
   const ThemeIcon = theme === "dark" ? Sun : Moon;
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await logoutSession().unwrap();
+    } catch {
+      // Local logout should still complete if the server session has expired.
+    }
     dispatch(logout());
     dispatch(inventoryApi.util.resetApiState());
   }
