@@ -16,8 +16,21 @@ class Settings(BaseSettings):
     low_stock_threshold: int = 5
     auth_secret_key: str = "change-me-in-production"
     access_token_expire_minutes: int = 120
+    refresh_token_expire_days: int = 14
+    refresh_token_cookie_name: str = "inventory_refresh_token"
+    refresh_token_cookie_secure: bool | None = None
+    refresh_token_cookie_samesite: str | None = None
     password_reset_otp_expire_minutes: int = 10
     password_reset_otp_attempt_limit: int = 5
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_from_name: str = "Inventory"
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
+    smtp_timeout_seconds: int = 10
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -52,6 +65,22 @@ class Settings(BaseSettings):
             return self.enable_api_docs
         return not self.is_production
 
+    @property
+    def effective_refresh_cookie_secure(self) -> bool:
+        if self.refresh_token_cookie_secure is not None:
+            return self.refresh_token_cookie_secure
+        return self.is_production
+
+    @property
+    def effective_refresh_cookie_samesite(self) -> str:
+        if self.refresh_token_cookie_samesite:
+            return self.refresh_token_cookie_samesite.lower()
+        return "none" if self.is_production else "lax"
+
+    @property
+    def smtp_enabled(self) -> bool:
+        return bool(self.smtp_host.strip() and self.smtp_from_email.strip())
+
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":
         if not self.is_production:
@@ -80,6 +109,19 @@ class Settings(BaseSettings):
 
         if "*" in self.trusted_host_list:
             raise ValueError("TRUSTED_HOSTS cannot contain '*' in production.")
+
+        if self.effective_refresh_cookie_samesite not in {"lax", "strict", "none"}:
+            raise ValueError(
+                "REFRESH_TOKEN_COOKIE_SAMESITE must be one of lax, strict, or none."
+            )
+
+        if (
+            self.effective_refresh_cookie_samesite == "none"
+            and not self.effective_refresh_cookie_secure
+        ):
+            raise ValueError(
+                "REFRESH_TOKEN_COOKIE_SECURE must be true when SameSite=None."
+            )
 
         return self
 

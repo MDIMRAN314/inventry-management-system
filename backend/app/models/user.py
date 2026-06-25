@@ -7,6 +7,7 @@ from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
     from app.models.password_reset_otp import PasswordResetOtp
+    from app.models.refresh_token import RefreshToken
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -33,6 +34,10 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
 
     password_reset_otps: Mapped[list["PasswordResetOtp"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
     )

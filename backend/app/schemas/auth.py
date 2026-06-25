@@ -57,6 +57,7 @@ class AuthResponse(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     user: UserResponse
+    refresh_token: str | None = Field(default=None, exclude=True)
 
 
 class PasswordResetRequest(BaseModel):

@@ -55,19 +55,32 @@ def hash_otp(email: str, otp: str) -> str:
     return hmac.new(secret, message, hashlib.sha256).hexdigest()
 
 
+def verify_otp(email: str, otp: str, otp_hash: str) -> bool:
+    return hmac.compare_digest(hash_otp(email, otp), otp_hash)
+
+
 def create_access_token(subject: str) -> tuple[str, int]:
     settings = get_settings()
     expires_at = datetime.now(UTC) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
-    payload = {"sub": subject, "exp": int(expires_at.timestamp())}
-    token = _encode_signed_payload(payload)
+    issued_at = int(datetime.now(UTC).timestamp())
+    payload = {
+        "sub": subject,
+        "typ": "access",
+        "iat": issued_at,
+        "exp": int(expires_at.timestamp()),
+    }
+    token = _encode_jwt(payload)
     return token, settings.access_token_expire_minutes * 60
 
 
 def decode_access_token(token: str) -> dict[str, Any] | None:
-    payload = _decode_signed_payload(token)
+    payload = _decode_jwt(token)
     if not payload:
+        return None
+
+    if payload.get("typ") != "access":
         return None
 
     expires_at = payload.get("exp")
@@ -77,30 +90,52 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
     return payload
 
 
-def _encode_signed_payload(payload: dict[str, Any]) -> str:
+def create_refresh_token() -> tuple[str, str, datetime]:
+    settings = get_settings()
+    raw_token = secrets.token_urlsafe(48)
+    expires_at = datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days)
+    return raw_token, hash_refresh_token(raw_token), expires_at
+
+
+def hash_refresh_token(refresh_token: str) -> str:
+    secret = get_settings().auth_secret_key.encode("utf-8")
+    return hmac.new(secret, refresh_token.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _encode_jwt(payload: dict[str, Any]) -> str:
+    header = _base64url_encode(
+        json.dumps(
+            {"alg": "HS256", "typ": "JWT"},
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    )
     body = _base64url_encode(
         json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
     )
-    signature = _sign(body)
-    return f"{body}.{signature}"
+    signature = _sign_jwt(f"{header}.{body}")
+    return f"{header}.{body}.{signature}"
 
 
-def _decode_signed_payload(token: str) -> dict[str, Any] | None:
+def _decode_jwt(token: str) -> dict[str, Any] | None:
     try:
-        body, signature = token.split(".", 1)
+        header, body, signature = token.split(".", 2)
     except ValueError:
         return None
 
-    if not hmac.compare_digest(_sign(body), signature):
+    if not hmac.compare_digest(_sign_jwt(f"{header}.{body}"), signature):
         return None
 
     try:
+        header_data = json.loads(_base64url_decode(header).decode("utf-8"))
+        if header_data.get("alg") != "HS256" or header_data.get("typ") != "JWT":
+            return None
         return json.loads(_base64url_decode(body).decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
         return None
 
 
-def _sign(value: str) -> str:
+def _sign_jwt(value: str) -> str:
     secret = get_settings().auth_secret_key.encode("utf-8")
     digest = hmac.new(secret, value.encode("utf-8"), hashlib.sha256).digest()
     return _base64url_encode(digest)
